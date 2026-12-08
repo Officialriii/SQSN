@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAST WAR: SURVIVAL // Alliance Command Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Rajdhani (Military/Tactical Display), Inter (Clean UI), JetBrains Mono (Timers/Numbers) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#090b0e',
+                        tactical: {
+                            900: '#0f131a',
+                            800: '#161c26',
+                            700: '#1f2836',
+                            600: '#2d3a4f',
+                        },
+                        accent: {
+                            300: 'var(--accent-300)',
+                            400: 'var(--accent-400)',
+                            500: 'var(--accent-500)',
+                            600: 'var(--accent-600)',
+                        },
+                        amberwar: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        radar: {
+                            400: '#34d399',
+                            500: '#10b981',
+                        },
+                        cyber: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Dynamic Theme Variables (Default: Tactical Amber) */
+        :root {
+            --accent-300: #fcd34d;
+            --accent-400: #fbbf24;
+            --accent-500: #f59e0b;
+            --accent-600: #d97706;
+            --accent-glow: rgba(245, 158, 11, 0.09);
+        }
+        [data-theme="cyan"] {
+            --accent-300: #7dd3fc;
+            --accent-400: #38bdf8;
+            --accent-500: #0ea5e9;
+            --accent-600: #0284c7;
+            --accent-glow: rgba(14, 165, 233, 0.09);
+        }
+        [data-theme="crimson"] {
+            --accent-300: #fda4af;
+            --accent-400: #fb7185;
+            --accent-500: #f43f5e;
+            --accent-600: #e11d48;
+            --accent-glow: rgba(244, 63, 94, 0.09);
+        }
+        [data-theme="emerald"] {
+            --accent-300: #6ee7b7;
+            --accent-400: #34d399;
+            --accent-500: #10b981;
+            --accent-600: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.09);
+        }
+
+        /* Tactical Grid Background & Subtle Scanline Overlay */
+        body {
+            background-color: #090b0e;
+            background-image: 
+                radial-gradient(circle at 50% 0%, var(--accent-glow) 0%, transparent 50%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f131a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d3a4f;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-500);
+        }
+
+        /* Tactical Corner Brackets Utility */
+        .tactical-card {
+            position: relative;
+            background: rgba(15, 19, 26, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(45, 58, 79, 0.7);
+        }
+        .tactical-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid var(--accent-500);
+            border-left: 2px solid var(--accent-500);
+            border-top-left-radius: 6px;
+            pointer-events: none;
+        }
+        .tactical-card::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid var(--accent-500);
+            border-right: 2px solid var(--accent-500);
+            border-bottom-right-radius: 6px;
+            pointer-events: none;
+        }
+
+        /* Admin Edit Mode Visual Cues */
+        body.admin-mode .admin-only {
+            display: inline-flex !important;
+        }
+        body.admin-mode .admin-block {
+            display: block !important;
+        }
+        body:not(.admin-mode) .admin-only,
+        body:not(.admin-mode) .admin-block {
+            display: none !important;
+        }
+
+        /* Formatted Guide Reader Typography */
+        .guide-prose h1 { font-family: 'Rajdhani', sans-serif; font-size: 1.75rem; font-weight: 700; color: #fff; text-transform: uppercase; margin: 1.25rem 0 0.5rem; letter-spacing: 0.02em; }
+        .guide-prose h2 { font-family: 'Rajdhani', sans-serif; font-size: 1.35rem; font-weight: 700; color: var(--accent-400); text-transform: uppercase; margin: 1.25rem 0 0.5rem; border-bottom: 1px solid #1f2836; padding-bottom: 0.25rem; }
+        .guide-prose h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 700; color: #e2e8f0; margin: 1rem 0 0.35rem; }
+        .guide-prose p { color: #cbd5e1; font-size: 0.925rem; line-height: 1.65; margin-bottom: 0.75rem; }
+        .guide-prose ul { list-style: none; padding-left: 0.25rem; margin-bottom: 0.85rem; space-y: 0.35rem; }
+        .guide-prose ul li { position: relative; padding-left: 1.25rem; color: #cbd5e1; font-size: 0.925rem; line-height: 1.6; margin-bottom: 0.35rem; }
+        .guide-prose ul li::before { content: '▸'; position: absolute; left: 0; color: var(--accent-400); font-weight: bold; }
+        .guide-prose blockquote { border-left: 3px solid var(--accent-500); background: rgba(255,255,255,0.03); padding: 0.65rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin: 0.85rem 0; color: #f1f5f9; font-size: 0.9rem; }
+        .guide-prose strong { color: #ffffff; font-weight: 600; }
+        .guide-prose code { font-family: 'JetBrains Mono', monospace; background: #161c26; color: var(--accent-300); padding: 0.1rem 0.35rem; border-radius: 0.25rem; font-size: 0.82rem; }
+        .guide-prose table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+        .guide-prose th { background: #161c26; color: var(--accent-400); font-family: 'JetBrains Mono', monospace; text-align: left; padding: 0.5rem 0.75rem; border: 1px solid #2d3a4f; }
+        .guide-prose td { padding: 0.5rem 0.75rem; border: 1px solid #1f2836; color: #cbd5e1; }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .animate-radar {
+            animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-200 font-sans antialiased selection:bg-accent-500 selection:text-obsidian min-h-screen flex flex-col admin-mode">
+
+    <!-- Toast Notification Container (Replaces alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Tactical Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-tactical-700/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- Brand / Nav Tag -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="w-9 h-9 rounded-lg bg-accent-500/15 border border-accent-500/50 flex items-center justify-center text-accent-400">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-lg tracking-wider text-white uppercase flex items-center gap-2">
+                            <span id="nav-tag" class="text-accent-400">[VNGD]</span>
+                            <span id="nav-name" class="hidden sm:inline">VANGUARD COMMAND</span>
+                        </span>
+                        <span class="text-[11px] font-mono text-slate-400 block -mt-1">WARZONE //<span id="nav-server"> #412</span></span>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="hidden lg:flex items-center space-x-1 text-sm font-medium">
+                    <a href="#guides-hub" class="px-3 py-2 rounded-lg text-accent-400 bg-accent-500/10 border border-accent-500/30 font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        <span>Guides & Wiki</span>
+                    </a>
+                    <a href="#timers" class="px-3 py-2 rounded-lg text-slate-300 hover:text-accent-400 hover:bg-tactical-800 transition">Timers</a>
+                    <a href="#vs-duel" class="px-3 py-2 rounded-lg text-slate-300 hover:text-accent-400 hover:bg-tactical-800 transition">VS Matrix</a>
+                    <a href="#directives" class="px-3 py-2 rounded-lg text-slate-300 hover:text-accent-400 hover:bg-tactical-800 transition">Rules</a>
+                    <a href="#leadership" class="px-3 py-2 rounded-lg text-slate-300 hover:text-accent-400 hover:bg-tactical-800 transition">Command</a>
+                    <a href="#calculator" class="px-3 py-2 rounded-lg text-slate-300 hover:text-accent-400 hover:bg-tactical-800 transition">Calc</a>
+                </div>
+
+                <!-- Action Buttons & Admin Toggle -->
+                <div class="flex items-center gap-2">
+                    <!-- Admin / Edit Mode Switch -->
+                    <button onclick="handleAdminToggle()" id="admin-mode-btn" class="px-3 py-2 rounded-lg bg-radar-500/15 hover:bg-radar-500/25 border border-radar-500/50 text-radar-400 font-mono font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5" title="Toggle Admin Edit Mode">
+                        <i data-lucide="unlock" id="admin-lock-icon" class="w-3.5 h-3.5"></i>
+                        <span id="admin-mode-label" class="hidden sm:inline">Edit Mode: ON</span>
+                    </button>
+
+                    <!-- Quick New Guide Button (Admin Only) -->
+                    <button onclick="openGuideEditor()" class="admin-only px-3 py-2 rounded-lg bg-accent-500 hover:bg-accent-400 text-obsidian font-display font-bold text-xs sm:text-sm tracking-wide uppercase transition shadow-lg shadow-accent-500/20 items-center gap-1.5">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                        <span>+ Guide</span>
+                    </button>
+
+                    <!-- Settings / Backup Button -->
+                    <button onclick="toggleEditPanel()" id="edit-toggle-btn" class="p-2 rounded-lg bg-tactical-800 hover:bg-tactical-700 border border-tactical-600 text-slate-300 hover:text-accent-400 transition" title="Site Settings, Theme & JSON Backup">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Collapsible R5 Command Customization & Backup Panel -->
+    <div id="edit-panel" class="hidden bg-tactical-900 border-b border-accent-500/40 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-tactical-700 pb-3">
+                <div class="flex items-center gap-2 text-accent-400 font-display font-bold text-lg uppercase tracking-wider">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
+                    <span>Alliance Site Customizer, Theme & JSON Backup</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="resetAllianceDefaults()" class="text-xs font-mono text-rose-400 hover:text-rose-300 underline transition">Factory Reset Site</button>
+                    <button onclick="toggleEditPanel()" class="text-slate-400 hover:text-white p-1">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alliance Identity & Theme Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Alliance Tag</label>
+                    <input type="text" id="input-tag" maxlength="6" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500">
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Alliance Name</label>
+                    <input type="text" id="input-name" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Server / Warzone #</label>
+                    <input type="text" id="input-server" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Hive Coordinates</label>
+                    <input type="text" id="input-coords" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500" placeholder="X:512 Y:488">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Admin PIN (Optional)</label>
+                    <input type="password" id="input-pin" maxlength="8" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500" placeholder="Blank = No PIN">
+                </div>
+
+                <!-- Alliance Metrics & Discord -->
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Alliance Power</label>
+                    <input type="text" id="input-power" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500" placeholder="4.82 BILLION">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Roster Count</label>
+                    <input type="text" id="input-roster" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500" placeholder="96 / 100">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">VS League Tier</label>
+                    <input type="text" id="input-league" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500" placeholder="DIAMOND TIER">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Gift Level</label>
+                    <input type="text" id="input-gift" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500" placeholder="LVL 24">
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Discord Invite URL</label>
+                    <input type="url" id="input-discord" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                </div>
+
+                <!-- Theme Selector & Broadcast -->
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Command Theme Accent</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="setTheme('amber')" class="px-2 py-2 rounded-lg bg-obsidian border border-amber-500/60 text-amber-400 font-mono text-xs font-bold hover:bg-amber-500/10">Amber</button>
+                        <button type="button" onclick="setTheme('cyan')" class="px-2 py-2 rounded-lg bg-obsidian border border-sky-500/60 text-sky-400 font-mono text-xs font-bold hover:bg-sky-500/10">Cyan</button>
+                        <button type="button" onclick="setTheme('crimson')" class="px-2 py-2 rounded-lg bg-obsidian border border-rose-500/60 text-rose-400 font-mono text-xs font-bold hover:bg-rose-500/10">Crimson</button>
+                        <button type="button" onclick="setTheme('emerald')" class="px-2 py-2 rounded-lg bg-obsidian border border-emerald-500/60 text-emerald-400 font-mono text-xs font-bold hover:bg-emerald-500/10">Emerald</button>
+                    </div>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Command Broadcast / Priority Orders Banner</label>
+                    <input type="text" id="input-announcement" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                </div>
+            </div>
+
+            <!-- Save & JSON Export/Import Bar -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-tactical-700">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportSiteJSON()" class="px-3.5 py-2 rounded-lg bg-tactical-800 hover:bg-tactical-700 border border-cyber-500/40 text-cyber-400 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Export Site & Guides (.JSON)</span>
+                    </button>
+                    <label class="px-3.5 py-2 rounded-lg bg-tactical-800 hover:bg-tactical-700 border border-tactical-600 text-slate-300 font-mono text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-accent-400"></i>
+                        <span>Import Backup (.JSON)</span>
+                        <input type="file" id="import-json-input" accept=".json" onchange="importSiteJSON(event)" class="hidden">
+                    </label>
+                </div>
+
+                <button onclick="saveAllianceSettings()" class="px-6 py-2.5 rounded-lg bg-radar-500 hover:bg-radar-400 text-obsidian font-display font-bold uppercase tracking-wider text-sm transition flex items-center justify-center gap-1.5 shadow-lg shadow-radar-500/20">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Save All Settings</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority Command Broadcast Ticker -->
+    <div class="bg-accent-500/10 border-b border-accent-500/30 py-2.5 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-accent-500 text-obsidian font-mono font-bold text-[11px] uppercase shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-obsidian animate-ping"></span>
+                    ORDERS
+                </span>
+                <p id="display-announcement" class="text-accent-300 font-medium">
+                    SAVE ALL HERO TICKETS & EXP FOR THURSDAY (DAY 4)! Shield up 15 mins before Friday 00:00 UTC Enemy Buster.
+                </p>
+            </div>
+            <button onclick="copyHiveCoords()" class="text-xs font-mono text-cyber-400 hover:text-cyber-300 flex items-center gap-1 shrink-0 transition">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                <span id="display-coords">Hive Coords: X:512 Y:488 (Copy)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- HERO SECTION: Alliance Identity & Quick Stats -->
+        <section class="tactical-card rounded-xl p-6 sm:p-8 shadow-2xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-md bg-accent-500/15 border border-accent-500/40 text-accent-400 font-mono font-bold text-xs tracking-wider">
+                            WARZONE <span id="hero-server">#412</span>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-md bg-radar-500/15 border border-radar-500/40 text-radar-400 font-mono font-semibold text-xs flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-radar-400 animate-radar"></span>
+                            ALLIANCE WIKI & OPS PORTAL
+                        </span>
+                        <button onclick="toggleEditPanel()" class="admin-only px-2.5 py-1 rounded-md bg-tactical-800 hover:bg-tactical-700 border border-accent-500/40 text-accent-400 font-mono text-xs items-center gap-1 transition">
+                            <i data-lucide="pencil" class="w-3 h-3"></i>
+                            <span>Edit Header</span>
+                        </button>
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-white uppercase">
+                        <span id="hero-tag" class="text-accent-400">[VNGD]</span>
+                        <span id="hero-name">VANGUARD COMMAND</span>
+                    </h1>
+
+                    <p id="hero-tagline" class="text-slate-400 max-w-2xl text-sm sm:text-base leading-relaxed">
+                        Official tactical knowledge base and command center for <span class="text-slate-200 font-medium">Last War: Survival</span>. Browse R4 strategy playbooks, track live UTC server resets, plan VS Duel surges, and coordinate Capitol warfare.
+                    </p>
+                </div>
+
+                <!-- Hero Actions -->
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                    <a id="hero-discord-btn" href="https://discord.com" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-display font-bold uppercase tracking-wider text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-[#5865F2]/25 transition">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+                        <span>Join Alliance Discord</span>
+                    </a>
+                    <button onclick="openApplyModal()" class="px-5 py-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-accent-500/50 text-accent-400 font-display font-bold uppercase tracking-wider text-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="file-signature" class="w-4 h-4"></i>
+                        <span>Apply for Roster Spot</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alliance Metrics Strip -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-tactical-700/80">
+                <div class="bg-obsidian/60 rounded-lg p-3.5 border border-tactical-700/60">
+                    <span class="text-xs font-mono text-slate-400 uppercase block">Total Alliance Power</span>
+                    <span id="stat-power" class="font-display font-bold text-2xl text-white">4.82 BILLION</span>
+                </div>
+                <div class="bg-obsidian/60 rounded-lg p-3.5 border border-tactical-700/60">
+                    <span class="text-xs font-mono text-slate-400 uppercase block">Active Roster</span>
+                    <span id="stat-roster" class="font-display font-bold text-2xl text-white">96 / 100</span>
+                </div>
+                <div class="bg-obsidian/60 rounded-lg p-3.5 border border-tactical-700/60">
+                    <span class="text-xs font-mono text-slate-400 uppercase block">VS Duel League</span>
+                    <span id="stat-league" class="font-display font-bold text-2xl text-radar-400">DIAMOND TIER</span>
+                </div>
+                <div class="bg-obsidian/60 rounded-lg p-3.5 border border-tactical-700/60">
+                    <span class="text-xs font-mono text-slate-400 uppercase block">Alliance Gift Level</span>
+                    <span id="stat-gift" class="font-display font-bold text-2xl text-cyber-400">LVL 24</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION: ALLIANCE GUIDES & STRATEGY WIKI (PRIMARY CMS HUB)     -->
+        <!-- ============================================================== -->
+        <section id="guides-hub" class="space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="book-open-check" class="w-6 h-6 text-accent-400"></i>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl tracking-wide text-white uppercase">Alliance Guides & Tactical Wiki</h2>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-1">
+                        Custom strategy playbooks written by R4/R5 leadership. Click any guide to read, or use <span class="text-accent-400 font-medium">+ Create New Guide</span> to publish your own.
+                    </p>
+                </div>
+
+                <button onclick="openGuideEditor()" class="admin-only px-4 py-2.5 rounded-xl bg-accent-500 hover:bg-accent-400 text-obsidian font-display font-bold uppercase tracking-wider text-sm items-center gap-2 shadow-lg shadow-accent-500/20 transition shrink-0">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Create New Guide</span>
+                </button>
+            </div>
+
+            <!-- Search & Category Filter Bar -->
+            <div class="tactical-card rounded-xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5" id="guide-category-filters">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative lg:w-72 shrink-0">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="guide-search-input" oninput="renderGuides()" placeholder="Search guides, heroes, events..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                </div>
+            </div>
+
+            <!-- Guides Grid -->
+            <div id="guides-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION: LIVE UTC CLOCK & EVENT COUNTDOWNS -->
+        <section id="timers" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="clock" class="w-5 h-5 text-accent-400"></i>
+                    <h2 class="font-display font-bold text-2xl tracking-wide text-white uppercase">Server Telemetry & Event Timers</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openTimersModal()" class="admin-only px-3 py-1.5 rounded-lg bg-tactical-800 hover:bg-tactical-700 border border-accent-500/40 text-accent-400 font-mono text-xs items-center gap-1.5 transition">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                        <span>Edit Schedules</span>
+                    </button>
+                    <div class="flex items-center gap-2 text-xs font-mono bg-tactical-800 px-3 py-1.5 rounded-lg border border-tactical-600">
+                        <span class="text-slate-400">UTC:</span>
+                        <span id="live-utc-clock" class="text-accent-400 font-bold text-sm">00:00:00 UTC</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Daily Server Reset Card -->
+                <div class="tactical-card rounded-xl p-5 flex flex-col justify-between border-l-4 border-l-accent-500">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-mono uppercase text-accent-400 font-semibold">Daily Reset (00:00 UTC)</span>
+                            <i data-lucide="refresh-cw" class="w-4 h-4 text-accent-400"></i>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">Radar tasks, VIP points, VS day switch & daily shop refresh.</p>
+                    </div>
+                    <div>
+                        <div id="reset-countdown" class="font-mono font-bold text-2xl sm:text-3xl text-white tracking-tight">--:--:--</div>
+                        <span class="text-[11px] font-mono text-slate-500">NEXT ARMS RACE IN: <span id="arms-race-timer" class="text-cyber-400">--:--</span></span>
+                    </div>
+                </div>
+
+                <!-- Event 1: Marshal's Guard -->
+                <div class="tactical-card rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span id="ev1-title" class="text-xs font-mono uppercase text-radar-400 font-semibold">Marshal's Guard</span>
+                            <i data-lucide="crosshair" class="w-4 h-4 text-radar-400"></i>
+                        </div>
+                        <p id="ev1-desc" class="text-xs text-slate-400 mb-3">Alliance Boss Rally. Join with 1 troop if squads are out!</p>
+                    </div>
+                    <div>
+                        <div id="marshal-countdown" class="font-mono font-bold text-2xl text-white tracking-tight">--d --h --m</div>
+                        <span id="ev1-sched" class="text-[11px] font-mono text-slate-400">TUE / THU / SAT @ 18:00 UTC</span>
+                    </div>
+                </div>
+
+                <!-- Event 2: Desert Storm Battlefield -->
+                <div class="tactical-card rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span id="ev2-title" class="text-xs font-mono uppercase text-cyber-400 font-semibold">Desert Storm</span>
+                            <i data-lucide="flame" class="w-4 h-4 text-cyber-400"></i>
+                        </div>
+                        <p id="ev2-desc" class="text-xs text-slate-400 mb-3">20v20 Alliance Battlefield. Troops do NOT permanently die.</p>
+                    </div>
+                    <div>
+                        <div id="desert-countdown" class="font-mono font-bold text-2xl text-white tracking-tight">--d --h --m</div>
+                        <span id="ev2-sched" class="text-[11px] font-mono text-slate-400">FRIDAYS @ 14:00 & 20:00 UTC</span>
+                    </div>
+                </div>
+
+                <!-- Event 3: Capitol War / Enemy Buster -->
+                <div class="tactical-card rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span id="ev3-title" class="text-xs font-mono uppercase text-rose-400 font-semibold">Capitol / Enemy Buster</span>
+                            <i data-lucide="swords" class="w-4 h-4 text-rose-400"></i>
+                        </div>
+                        <p id="ev3-desc" class="text-xs text-slate-400 mb-3">Cross-server PvP & Capitol battle. 8h/24h Peace Shields mandatory!</p>
+                    </div>
+                    <div>
+                        <div id="capitol-countdown" class="font-mono font-bold text-2xl text-white tracking-tight">--d --h --m</div>
+                        <span id="ev3-sched" class="text-[11px] font-mono text-slate-400">SATURDAYS @ 12:00 UTC</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ALLIANCE DUEL (VS) 6-DAY TRACKER & POINT GUIDE -->
+        <section id="vs-duel" class="space-y-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="trophy" class="w-5 h-5 text-accent-400"></i>
+                        <h2 class="font-display font-bold text-2xl tracking-wide text-white uppercase">Alliance Duel (VS) — Weekly Point Matrix</h2>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-1">Click any day below to inspect optimal point-scoring tasks and <span class="text-accent-400 font-medium">Arms Race 2x overlap</span> strategy.</p>
+                </div>
+                <div id="vs-today-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-radar-500/15 border border-radar-500/40 text-radar-400 font-mono text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-radar-400 animate-ping"></span>
+                    <span>DETECTING UTC DAY...</span>
+                </div>
+            </div>
+
+            <!-- 6-Day Interactive Selector Tabs -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="vs-day-tabs">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Selected VS Day Tactical Brief -->
+            <div id="vs-day-detail" class="tactical-card rounded-xl p-6 transition-all">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION: EDITABLE ALLIANCE RULES, NAP & TERRITORY POLICY -->
+        <section id="directives" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="scroll-text" class="w-5 h-5 text-accent-400"></i>
+                    <h2 class="font-display font-bold text-2xl tracking-wide text-white uppercase">Standing Directives & NAP Policy</h2>
+                </div>
+                <button onclick="openRuleModal()" class="admin-only px-3.5 py-1.5 rounded-lg bg-accent-500/15 hover:bg-accent-500/25 border border-accent-500/50 text-accent-400 font-mono text-xs font-bold items-center gap-1.5 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>+ Add Rule</span>
+                </button>
+            </div>
+
+            <div id="rules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- SECTION: EDITABLE R4 LEADERSHIP DIRECTORY & RECRUIT ROSTER -->
+        <section id="leadership" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- R4 Leadership Command (7 cols) -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="shield" class="w-5 h-5 text-accent-400"></i>
+                        <h2 class="font-display font-bold text-2xl tracking-wide text-white uppercase">High Command (R5 / R4)</h2>
+                    </div>
+                    <button onclick="openOfficerModal()" class="admin-only px-3.5 py-1.5 rounded-lg bg-accent-500/15 hover:bg-accent-500/25 border border-accent-500/50 text-accent-400 font-mono text-xs font-bold items-center gap-1.5 transition">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span>+ Add Officer</span>
+                    </button>
+                </div>
+
+                <div id="officers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Live Recruit Roster & Enlistment Queue (5 cols) -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-cyber-400"></i>
+                        <h2 class="font-display font-bold text-2xl tracking-wide text-white uppercase">Recruit Queue</h2>
+                    </div>
+                    <button onclick="openApplyModal()" class="text-xs font-mono text-accent-400 hover:text-accent-300 flex items-center gap-1">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                        <span>+ Submit Application</span>
+                    </button>
+                </div>
+
+                <div class="tactical-card rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400 pb-2 border-b border-tactical-700">
+                        <span>MIN REQ: HQ 24+ // 1ST SQUAD 12M+</span>
+                        <span id="recruit-count" class="text-radar-400">3 IN QUEUE</span>
+                    </div>
+
+                    <div id="recruit-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                        <!-- Populated via JS -->
+                    </div>
+
+                    <button onclick="openApplyModal()" class="w-full py-2.5 rounded-lg bg-tactical-800 hover:bg-tactical-700 border border-tactical-600 text-slate-200 font-display font-bold uppercase tracking-wider text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-accent-400"></i>
+                        <span>Apply to Join Alliance</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: INTERACTIVE SPEEDUP & VS POINT PLANNER -->
+        <section id="calculator" class="tactical-card rounded-xl p-6 sm:p-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="lg:w-5/12 space-y-2">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-cyber-500/15 border border-cyber-500/40 text-cyber-400 font-mono text-xs">
+                        <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                        <span>LOGISTICS UTILITY</span>
+                    </div>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white uppercase tracking-wide">Speedup & VS Surge Calculator</h2>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Tally your stockpiled Construction, Research, Training, or Universal speedups to estimate your total hours and projected VS Duel points (assuming standard 100% Alliance Duel tech bonuses).
+                    </p>
+                </div>
+
+                <div class="lg:w-7/12 bg-obsidian/80 border border-tactical-700 rounded-xl p-5 space-y-5">
+                    <!-- Inputs Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Days (24h)</label>
+                            <input type="number" id="sp-days" min="0" value="4" oninput="calculateSpeedups()" class="w-full px-3 py-2 rounded-lg bg-tactical-900 border border-tactical-600 text-white font-mono text-base focus:outline-none focus:border-accent-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Hours (1h)</label>
+                            <input type="number" id="sp-hours" min="0" value="36" oninput="calculateSpeedups()" class="w-full px-3 py-2 rounded-lg bg-tactical-900 border border-tactical-600 text-white font-mono text-base focus:outline-none focus:border-accent-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">5-Min Blocks</label>
+                            <input type="number" id="sp-5m" min="0" value="180" oninput="calculateSpeedups()" class="w-full px-3 py-2 rounded-lg bg-tactical-900 border border-tactical-600 text-white font-mono text-base focus:outline-none focus:border-accent-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">1-Min Blocks</label>
+                            <input type="number" id="sp-1m" min="0" value="240" oninput="calculateSpeedups()" class="w-full px-3 py-2 rounded-lg bg-tactical-900 border border-tactical-600 text-white font-mono text-base focus:outline-none focus:border-accent-500">
+                        </div>
+                    </div>
+
+                    <!-- Results Readout -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-tactical-800">
+                        <div class="bg-tactical-900/90 rounded-lg p-3 border border-tactical-700/70">
+                            <span class="text-[11px] font-mono text-slate-400 uppercase block">Total Speedup Time</span>
+                            <span id="res-total-hours" class="font-mono font-bold text-xl text-accent-400">151.00 HRS</span>
+                            <span id="res-total-days" class="text-[11px] font-mono text-slate-500 block">(6.29 Days)</span>
+                        </div>
+                        <div class="bg-tactical-900/90 rounded-lg p-3 border border-tactical-700/70">
+                            <span class="text-[11px] font-mono text-slate-400 uppercase block">Total Minutes</span>
+                            <span id="res-total-mins" class="font-mono font-bold text-xl text-cyber-400">9,060 MIN</span>
+                            <span class="text-[11px] font-mono text-slate-500 block">READY FOR ARMS RACE</span>
+                        </div>
+                        <div class="bg-tactical-900/90 rounded-lg p-3 border border-tactical-700/70">
+                            <span class="text-[11px] font-mono text-slate-400 uppercase block">Est. VS Points (w/ Tech)</span>
+                            <span id="res-vs-points" class="font-mono font-bold text-xl text-radar-400">~1,087,200</span>
+                            <span class="text-[11px] font-mono text-slate-500 block">~120 PTS/MIN AVG</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="resetSpeedupCalc()" class="text-xs font-mono text-slate-400 hover:text-white transition">Clear Inputs</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-tactical-800 bg-obsidian/95 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+            <div>
+                <span id="footer-tag" class="text-accent-400 font-bold">[VNGD]</span> ALLIANCE COMMAND HUB & STRATEGY WIKI // LAST WAR: SURVIVAL
+            </div>
+            <div>
+                ALL TIMERS SYNCHRONIZED TO <span class="text-slate-300">UTC (00:00 RESET)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: GUIDE READER VIEW                                     -->
+    <!-- ============================================================== -->
+    <div id="guide-reader-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6">
+        <div class="tactical-card rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Reader Header -->
+            <div class="p-5 sm:p-6 border-b border-tactical-700 bg-tactical-900/95 flex items-start justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="reader-category" class="px-2.5 py-0.5 rounded bg-accent-500/20 border border-accent-500/40 text-accent-400 font-mono font-bold text-xs uppercase">VS DUEL</span>
+                        <span id="reader-author" class="text-xs font-mono text-slate-400">BY R5 CMDR_VALKYRIE</span>
+                        <span id="reader-updated" class="text-xs font-mono text-slate-500">• UPDATED TODAY</span>
+                    </div>
+                    <h2 id="reader-title" class="font-display font-bold text-2xl sm:text-3xl text-white uppercase tracking-wide">Guide Title</h2>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="copyGuideForDiscord()" class="px-3 py-1.5 rounded-lg bg-[#5865F2]/20 hover:bg-[#5865F2]/30 border border-[#5865F2]/50 text-[#8ea1e1] font-mono text-xs font-semibold flex items-center gap-1.5 transition" title="Copy formatted summary for Discord/Alliance Chat">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Copy for Chat</span>
+                    </button>
+                    <button id="reader-edit-btn" class="admin-only px-3 py-1.5 rounded-lg bg-accent-500/20 hover:bg-accent-500/30 border border-accent-500/50 text-accent-400 font-mono text-xs font-semibold items-center gap-1.5 transition">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                        <span>Edit</span>
+                    </button>
+                    <button onclick="closeGuideReader()" class="p-1.5 rounded-lg bg-tactical-800 hover:bg-tactical-700 text-slate-400 hover:text-white transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reader Body -->
+            <div id="reader-body" class="p-5 sm:p-8 overflow-y-auto guide-prose flex-1 bg-obsidian/60">
+                <!-- Rendered Markdown HTML -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: GUIDE EDITOR (CREATE / EDIT MARKDOWN GUIDES)          -->
+    <!-- ============================================================== -->
+    <div id="guide-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6">
+        <div class="tactical-card rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-tactical-700 bg-tactical-900 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-edit" class="w-5 h-5 text-accent-400"></i>
+                    <h3 id="editor-modal-heading" class="font-display font-bold text-xl text-white uppercase tracking-wide">Publish Alliance Guide</h3>
+                </div>
+                <button onclick="closeGuideEditor()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="guide-editor-form" onsubmit="saveGuide(event)" class="flex-1 flex flex-col overflow-hidden">
+                <input type="hidden" id="edit-guide-id">
+                <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Guide Title *</label>
+                            <input type="text" id="edit-guide-title" required placeholder="e.g., Season 1 Crimson Soil & Virus Resistance Guide" class="w-full px-3.5 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Category *</label>
+                            <select id="edit-guide-category" class="w-full px-3.5 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                                <option value="VS Duel">VS Duel</option>
+                                <option value="Combat & Heroes">Combat & Heroes</option>
+                                <option value="Events & War">Events & War</option>
+                                <option value="Base & Tech">Base & Tech</option>
+                                <option value="Rules & Onboarding">Rules & Onboarding</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Author / Rank</label>
+                            <input type="text" id="edit-guide-author" placeholder="R4 Warlord" class="w-full px-3.5 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                        </div>
+                        <div class="sm:col-span-2 flex items-center justify-between bg-obsidian/70 border border-tactical-700 rounded-lg px-3.5 py-2">
+                            <span class="text-xs font-mono text-slate-300">Pin Guide to Top of Wiki</span>
+                            <input type="checkbox" id="edit-guide-pinned" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Short Card Summary *</label>
+                        <input type="text" id="edit-guide-summary" required placeholder="One-sentence overview shown on the guide card..." class="w-full px-3.5 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                    </div>
+
+                    <!-- Formatting Toolbar & Write/Preview Tabs -->
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-tactical-800 p-2 rounded-t-lg border border-b-0 border-tactical-600">
+                            <div class="flex flex-wrap items-center gap-1">
+                                <button type="button" onclick="insertMarkdown('## ', '')" class="px-2 py-1 rounded bg-tactical-900 hover:bg-tactical-700 text-xs font-mono text-slate-200" title="Heading">H2</button>
+                                <button type="button" onclick="insertMarkdown('**', '**')" class="px-2 py-1 rounded bg-tactical-900 hover:bg-tactical-700 text-xs font-mono font-bold text-slate-200" title="Bold">B</button>
+                                <button type="button" onclick="insertMarkdown('- ', '')" class="px-2 py-1 rounded bg-tactical-900 hover:bg-tactical-700 text-xs font-mono text-slate-200" title="Bullet List">• List</button>
+                                <button type="button" onclick="insertMarkdown('> ', '')" class="px-2 py-1 rounded bg-tactical-900 hover:bg-tactical-700 text-xs font-mono text-slate-200" title="Tactical Callout">Callout</button>
+                                <button type="button" onclick="insertMarkdown('\n| Column 1 | Column 2 |\n| --- | --- |\n| Data A | Data B |\n', '')" class="px-2 py-1 rounded bg-tactical-900 hover:bg-tactical-700 text-xs font-mono text-slate-200" title="Insert Table">Table</button>
+                            </div>
+                            <div class="flex items-center gap-1 bg-obsidian p-0.5 rounded-lg border border-tactical-700">
+                                <button type="button" id="tab-write-btn" onclick="switchEditorTab('write')" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-accent-500 text-obsidian">Write</button>
+                                <button type="button" id="tab-preview-btn" onclick="switchEditorTab('preview')" class="px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white">Live Preview</button>
+                            </div>
+                        </div>
+
+                        <textarea id="edit-guide-content" rows="10" required placeholder="Write your guide here using Markdown (## Headings, **Bold**, - Bullet points, > Callouts, or | Tables |)..." class="w-full p-3.5 rounded-b-lg bg-obsidian border border-tactical-600 text-slate-200 font-mono text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-accent-500"></textarea>
+
+                        <div id="edit-guide-preview" class="hidden w-full min-h-[240px] max-h-[320px] overflow-y-auto p-4 rounded-b-lg bg-obsidian border border-tactical-600 guide-prose"></div>
+                    </div>
+                </div>
+
+                <div class="p-4 border-t border-tactical-700 bg-tactical-900 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeGuideEditor()" class="px-4 py-2 rounded-lg bg-tactical-800 hover:bg-tactical-700 text-slate-300 text-sm font-medium transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-radar-500 hover:bg-radar-400 text-obsidian font-display font-bold uppercase tracking-wider text-sm transition flex items-center gap-1.5">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span>Publish Guide</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 3: OFFICER (R5/R4) EDITOR                                -->
+    <!-- ============================================================== -->
+    <div id="officer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="tactical-card rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-tactical-700 pb-3">
+                <h3 id="officer-modal-title" class="font-display font-bold text-xl text-white uppercase">Add / Edit Officer</h3>
+                <button onclick="closeOfficerModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveOfficer(event)" class="space-y-3.5">
+                <input type="hidden" id="off-index">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Role / Rank</label>
+                        <select id="off-role" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm">
+                            <option value="R5 LEADER">R5 LEADER</option>
+                            <option value="R4 WARLORD">R4 WARLORD</option>
+                            <option value="R4 RECRUITER">R4 RECRUITER</option>
+                            <option value="R4 BUTLER">R4 BUTLER</option>
+                            <option value="R4 MUSE">R4 MUSE</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1">HQ Level</label>
+                        <input type="text" id="off-hq" required placeholder="HQ 30" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Commander Name</label>
+                    <input type="text" id="off-name" required placeholder="e.g., IronClad_Rex" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Responsibilities</label>
+                    <input type="text" id="off-desc" required placeholder="Desert Storm Rosters & Rally Leading" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeOfficerModal()" class="px-4 py-2 rounded-lg bg-tactical-800 text-slate-300 text-sm">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-accent-500 text-obsidian font-display font-bold uppercase text-sm">Save Officer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 4: RULE / DIRECTIVE EDITOR                               -->
+    <!-- ============================================================== -->
+    <div id="rule-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="tactical-card rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-tactical-700 pb-3">
+                <h3 id="rule-modal-title" class="font-display font-bold text-xl text-white uppercase">Add / Edit Alliance Rule</h3>
+                <button onclick="closeRuleModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveRule(event)" class="space-y-3.5">
+                <input type="hidden" id="rule-index">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Directive Title</label>
+                    <input type="text" id="rule-title" required placeholder="e.g., Warzone NAP-10 Treaty" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Rule Details</label>
+                    <textarea id="rule-body" rows="4" required placeholder="Describe the alliance policy..." class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeRuleModal()" class="px-4 py-2 rounded-lg bg-tactical-800 text-slate-300 text-sm">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-accent-500 text-obsidian font-display font-bold uppercase text-sm">Save Directive</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 5: EVENT TIMERS EDITOR                                   -->
+    <!-- ============================================================== -->
+    <div id="timers-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="tactical-card rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-tactical-700 pb-3">
+                <h3 class="font-display font-bold text-xl text-white uppercase">Customize Event Cards</h3>
+                <button onclick="closeTimersModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveEventCards(event)" class="space-y-4">
+                <div class="space-y-2 border-b border-tactical-800 pb-3">
+                    <span class="text-xs font-mono text-radar-400 uppercase">Slot 1 (Default: Marshal's Guard)</span>
+                    <input type="text" id="edit-ev1-title" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-white text-sm" placeholder="Event Title">
+                    <input type="text" id="edit-ev1-desc" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-slate-300 text-xs" placeholder="Description">
+                    <input type="text" id="edit-ev1-sched" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-slate-400 font-mono text-xs" placeholder="Schedule Text">
+                </div>
+                <div class="space-y-2 border-b border-tactical-800 pb-3">
+                    <span class="text-xs font-mono text-cyber-400 uppercase">Slot 2 (Default: Desert Storm)</span>
+                    <input type="text" id="edit-ev2-title" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-white text-sm" placeholder="Event Title">
+                    <input type="text" id="edit-ev2-desc" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-slate-300 text-xs" placeholder="Description">
+                    <input type="text" id="edit-ev2-sched" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-slate-400 font-mono text-xs" placeholder="Schedule Text">
+                </div>
+                <div class="space-y-2">
+                    <span class="text-xs font-mono text-rose-400 uppercase">Slot 3 (Default: Capitol / Enemy Buster)</span>
+                    <input type="text" id="edit-ev3-title" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-white text-sm" placeholder="Event Title">
+                    <input type="text" id="edit-ev3-desc" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-slate-300 text-xs" placeholder="Description">
+                    <input type="text" id="edit-ev3-sched" class="w-full px-3 py-1.5 rounded bg-obsidian border border-tactical-600 text-slate-400 font-mono text-xs" placeholder="Schedule Text">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeTimersModal()" class="px-4 py-2 rounded-lg bg-tactical-800 text-slate-300 text-sm">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-accent-500 text-obsidian font-display font-bold uppercase text-sm">Save Schedules</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 6: ADMIN PIN UNLOCK MODAL                                -->
+    <!-- ============================================================== -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="tactical-card rounded-xl max-w-xs w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-lg text-white uppercase">Enter R4/R5 PIN</h3>
+                <button onclick="closePinModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+                <input type="password" id="pin-verify-input" required placeholder="••••" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-center tracking-widest text-lg focus:outline-none focus:border-accent-500">
+                <button type="submit" class="w-full py-2 rounded-lg bg-accent-500 text-obsidian font-display font-bold uppercase text-sm">Unlock Edit Mode</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 7: ENLIST / APPLY MODAL                                  -->
+    <!-- ============================================================== -->
+    <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="tactical-card rounded-xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-tactical-700 pb-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shield-plus" class="w-5 h-5 text-accent-400"></i>
+                    <h3 class="font-display font-bold text-xl text-white uppercase tracking-wide">Commander Enlistment</h3>
+                </div>
+                <button onclick="closeApplyModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="recruit-form" onsubmit="submitApplication(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">In-Game Commander Name *</label>
+                    <input type="text" id="rec-name" required placeholder="e.g., ViperActual" class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1">HQ Level *</label>
+                        <input type="number" id="rec-hq" required min="1" max="35" placeholder="26" class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-slate-400 mb-1">1st Squad Power (M) *</label>
+                        <input type="number" id="rec-power" required step="0.1" min="0.1" placeholder="14.5" class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-tactical-600 text-white font-mono text-sm focus:outline-none focus:border-accent-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-slate-400 mb-1">Primary Timezone / Active Window</label>
+                    <select id="rec-tz" class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-tactical-600 text-white text-sm focus:outline-none focus:border-accent-500">
+                        <option value="UTC-5 (Americas)">UTC-5 / EST (Americas)</option>
+                        <option value="UTC+0 (Europe/UK)">UTC+0 / GMT (Europe / UK)</option>
+                        <option value="UTC+1 (Central EU)">UTC+1 / CET (Central Europe)</option>
+                        <option value="UTC+8 (APAC/SEA)">UTC+8 / SGT (Asia-Pacific)</option>
+                        <option value="UTC+9 (KR/JP)">UTC+9 / KST (Korea / Japan)</option>
+                    </select>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeApplyModal()" class="px-4 py-2 rounded-lg bg-tactical-800 hover:bg-tactical-700 text-slate-300 text-sm font-medium transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-accent-500 hover:bg-accent-400 text-obsidian font-display font-bold uppercase tracking-wider text-sm transition">Transmit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DEFAULT DATA & LOCALSTORAGE STATE
+        // ==========================================
+        const DEFAULT_SETTINGS = {
+            tag: 'VNGD',
+            name: 'VANGUARD COMMAND',
+            server: '#412',
+            coords: 'X:512 Y:488',
+            pin: '',
+            theme: 'amber',
+            power: '4.82 BILLION',
+            roster: '96 / 100',
+            league: 'DIAMOND TIER',
+            gift: 'LVL 24',
+            discord: 'https://discord.com',
+            announcement: 'SAVE ALL HERO TICKETS & EXP FOR THURSDAY (DAY 4)! Shield up 15 mins before Friday 00:00 UTC Enemy Buster.'
+        };
+
+        const DEFAULT_GUIDES = [
+            {
+                id: 'g-vs-duel',
+                title: 'Alliance Duel (VS) & Arms Race 2x Stacking Guide',
+                category: 'VS Duel',
+                author: 'R4 Butler • TechBaron_K',
+                pinned: true,
+                updated: '2026-12-01',
+                summary: 'How to double-dip every single speedup, hero ticket, and stamina point by overlapping VS Duel days with the 4-hour Arms Race windows.',
+                content: `## Golden Rule: Never Spend Outside the Overlap
+Every 4 hours (at **00:00, 04:00, 08:00, 12:00, 16:00, and 20:00 UTC**), the solo **Arms Race** rotates themes. Always match your VS Duel spending with the matching Arms Race window so you earn both VS chest points AND Arms Race Skill Medals/Valor Badges simultaneously.
+
+> **Priority Tech Tip:** Max out the **Alliance Duel** research tree first! Unlocking the bottom nodes doubles your VS point gains and unlocks chests 7, 8, and 9.
+
+## Daily Optimal Execution
+| VS Day | Primary Focus | Matching Arms Race Window |
+| --- | --- | --- |
+| **Day 1 (Mon)** | Stacked Radar Tasks, Stamina, Drone Data | Drone Boost / Hero Advancement |
+| **Day 2 (Tue)** | Building Power, Construction Speedups, UR Trucks | City Building |
+| **Day 3 (Wed)** | Tech Power, Research Speedups, Valor Badges | Tech Research |
+| **Day 4 (Thu)** | Hero Tickets, Hero EXP, UR Shards, Skill Medals | Hero Advancement |
+| **Day 5 (Fri)** | Troop Promotion Ladder + All Speedups | Unit Progression |
+| **Day 6 (Sat)** | Cross-Server PvP Kills & Healing Speedups | Enemy Buster |
+
+## Sunday Radar Stacking Trick
+- Stop claiming completed Radar missions on **Sunday morning** once your counter reaches 1 below your maximum storage cap (e.g., 34/35).
+- Continue letting new Radar tasks spawn every 6 hours without clicking them.
+- Right after **Monday 00:00 UTC reset**, claim all 35+ stacked missions for an instant 1.5M+ Day 1 lead!`
+            },
+            {
+                id: 'g-squad-meta',
+                title: 'Squad Formations: Tank vs. Aircraft Meta & Gear Priority',
+                category: 'Combat & Heroes',
+                author: 'R4 Warlord • IronClad_Rex',
+                pinned: true,
+                updated: '2026-12-03',
+                summary: 'Optimal 5-hero Tank and Aircraft lineups, front-row vs. back-row positioning, and Mythic UR gear upgrade order.',
+                content: `## Understanding the Combat Triangle
+- **Tanks** counter **Missiles** (+20% damage bonus)
+- **Aircraft** counter **Tanks** (+20% damage bonus)
+- **Missiles** counter **Aircraft** (+20% damage bonus)
+
+> **Squad Synergy Rule:** Running 5 heroes of the same troop type grants a massive **+20% HP, Attack, and Defense** aura. Never mix troop types in your 1st Squad unless bridging an early-game gap.
+
+## Top Meta Lineups
+### 1. Core UR Tank Squad (Best F2P / Low-Spender Meta)
+- **Front Row (Defenders):** **Murphy** (Left - physical damage reduction) + **Williams** (Right - massive tankiness & stun mitigation).
+- **Back Row (DPS & Support):** **Kimberly** (Center - highest burst AoE damage), **Stetmann** (energy burst), and **Marshall** (attack buff & cooldown reduction).
+
+### 2. Air Superiority Squad (Counters Tank-Heavy Servers)
+- **Front Row:** **Carlie** (Energy damage reduction) + **Lucius** (Energy shield for front line).
+- **Back Row:** **DVA** (Primary nuker), **Morrison** (Physical armor shred), and **Schuyler** (Backline stun).
+
+## UR Gear Upgrade Order (Do Not Spread Evenly!)
+- **Main DPS (Kimberly / DVA):** Push **M5-A Railgun** to Level 40 first, then **Data Chip** to 40.
+- **Frontline Tanks (Murphy / Williams):** Push **Reactive Armor** to Level 40 first, then **Radar** to 40.`
+            },
+            {
+                id: 'g-desert-storm',
+                title: 'Desert Storm Battlefield & Capitol War Playbook',
+                category: 'Events & War',
+                author: 'R5 • Cmdr_Valkyrie',
+                pinned: false,
+                updated: '2026-12-05',
+                summary: 'Lane assignments, Hospital/Tech Center control, and zero-permanent-loss combat tactics for Friday Desert Storm.',
+                content: `## Crucial Battlefield Rule
+In **Desert Storm**, your troops **DO NOT permanently die**. When your hospital fills up, troops simply return to your reserve once you exit the battlefield. Fight aggressively!
+
+## Phase 1: Opening Rush (Minute 0–5)
+- **Team Alpha (Top 5 Power):** Teleport immediately to the **Nuclear Silo** (Center) and hold the perimeter.
+- **Team Bravo (Mid Power):** Capture and hold the **Military Hospital** (cuts healing time by 50%) and **Tech Center** (boosts march speed & attack).
+- **Team Charlie (Support/Scouts):** Contest enemy **Oil Refineries** and force enemy whales to burn free teleports.
+
+> **Free Teleport Cooldown:** You get a free battlefield teleport every few minutes. If a whale rallies your base, wait until 3 seconds before impact and teleport away—wasting their stamina and march time!
+
+## Capitol War Reminders
+- Always garrison the Capitol with **full Tank or Aircraft marches** led by the rally leader with the highest Combat Tech.
+- Never let a player with weak tech occupy the Capitol first.`
+            },
+            {
+                id: 'g-hq-rush',
+                title: 'F2P & Low-Spender Diamond & HQ Rush Blueprint',
+                category: 'Base & Tech',
+                author: 'R4 Muse • Nova_Signal',
+                pinned: false,
+                updated: '2026-12-06',
+                summary: 'How to rush HQ 27/30 efficiently without wasting Diamonds on traps, and where to spend Honor & Alliance points.',
+                content: `## Why Rushing HQ Level Matters
+Resource chests in your inventory scale directly with your **Headquarters (HQ) Level**. Pushing to **HQ 24 -> HQ 27 -> HQ 30** unlocks Tier 8, Tier 9, and Tier 10 troops while maximizing every level-tied resource box you open.
+
+## Only Build Prerequisites
+Ignore upgrading farms, iron mines, and secondary barracks past Level 15 until you hit HQ 27. Only build the exact buildings required for your next HQ level:
+- **Tech Center** (Always keep matched to HQ level)
+- **Tank Center / Aircraft Center**
+- **Drill Ground & Hospital**
+- **Alliance Center** (More helps = hours saved every day)
+
+## Best Places to Spend Diamonds
+- **VIP 30-Day Pass (10,000 Diamonds):** #1 best value in the game. Unlocks +1 March Queue, construction speed, and daily UR shard.
+- **VIP Shop Weekly Refresh:** Buy **UR Hero Shards**, **Valor Badges**, and **8h Peace Shields**.
+- **Never** spend diamonds on standard resource packs or instant-finishing small timers.`
+            }
+        ];
+
+        const DEFAULT_OFFICERS = [
+            { role: 'R5 LEADER', hq: 'HQ 30', name: 'Cmdr_Valkyrie', desc: 'Warzone Diplomacy, Capitol Strategy & NAP Enforcement.' },
+            { role: 'R4 WARLORD', hq: 'HQ 30', name: 'IronClad_Rex', desc: 'Desert Storm Rosters, Rally Leading & Enemy Buster Raids.' },
+            { role: 'R4 RECRUITER', hq: 'HQ 29', name: 'GhostRecon_9', desc: 'Vetting Applicants, Hive Slot Allocation & Activity Audits.' },
+            { role: 'R4 BUTLER', hq: 'HQ 28', name: 'TechBaron_K', desc: 'Alliance Tech Prioritization, Marshal Timers & Territory Digging.' },
+            { role: 'R4 MUSE', hq: 'HQ 28', name: 'Nova_Signal', desc: 'Alliance Morale, Discord Coordination, VS Guides & Onboarding.' }
+        ];
+
+        const DEFAULT_RULES = [
+            { title: 'Warzone NAP-10 Treaty', body: 'Zero tile hits or base attacks on Top 10 alliances in our Warzone. Accidental hits require immediate apology + resource compensation. Rogue attackers will be un-tagged.' },
+            { title: 'Enemy Buster Shield Law', body: 'Every Friday at 23:45 UTC (before Day 6 starts), all non-combatants MUST activate an 8h or 24h Peace Shield. Do not leak easy VS points to rival servers!' },
+            { title: 'Hive Formation & Relocation', body: 'Relocate inside the Alliance Hive around the Marshal assembly point. Keep 1-tile spacing clear around R5/R4 Warlords for rapid reinforcement and rally launches.' },
+            { title: 'Doom Elite & Rally Protocol', body: 'Enable Auto-Join before going offline. When joining high-level Doom Elites or Alliance Bosses, send your strongest Tank/Aircraft squad—never send weak gatherers.' },
+            { title: 'Alliance Tech & VS Minimums', body: 'Donate only to the tech marked with the Thumbs-Up (Recommended) icon. Weekly minimum target: 3.6M VS Points (unlocks 3rd daily chest).' },
+            { title: 'Intercity Trucks & Plunder', body: 'Never plunder alliance mates or NAP-10 allies! Request ally escort assistance on UR (Gold) Intercity Trucks containing Hero Shards before dispatching.' }
+        ];
+
+        const DEFAULT_EVENTS = {
+            ev1Title: "Marshal's Guard",
+            ev1Desc: 'Alliance Boss Rally. Join with 1 troop if squads are out!',
+            ev1Sched: 'TUE / THU / SAT @ 18:00 UTC',
+            ev2Title: 'Desert Storm',
+            ev2Desc: '20v20 Alliance Battlefield. Troops do NOT permanently die.',
+            ev2Sched: 'FRIDAYS @ 14:00 & 20:00 UTC',
+            ev3Title: 'Capitol / Enemy Buster',
+            ev3Desc: 'Cross-server PvP & Capitol battle. 8h/24h Peace Shields mandatory!',
+            ev3Sched: 'SATURDAYS @ 12:00 UTC'
+        };
+
+        const DEFAULT_RECRUITS = [
+            { name: 'ShadowTank_77', hq: 27, power: 16.4, tz: 'UTC-5 (Americas)', status: 'VETTING' },
+            { name: 'Kestrel_Air', hq: 26, power: 14.8, tz: 'UTC+1 (Central EU)', status: 'APPROVED' },
+            { name: 'DoomSlayerX', hq: 25, power: 13.1, tz: 'UTC+8 (APAC/SEA)', status: 'VETTING' }
+        ];
+
+        // Load from LocalStorage
+        let allianceSettings = JSON.parse(localStorage.getItem('lw_alliance_settings')) || { ...DEFAULT_SETTINGS };
+        let allianceGuides = JSON.parse(localStorage.getItem('lw_alliance_guides')) || [...DEFAULT_GUIDES];
+        let allianceOfficers = JSON.parse(localStorage.getItem('lw_alliance_officers')) || [...DEFAULT_OFFICERS];
+        let allianceRules = JSON.parse(localStorage.getItem('lw_alliance_rules')) || [...DEFAULT_RULES];
+        let allianceEvents = JSON.parse(localStorage.getItem('lw_alliance_events')) || { ...DEFAULT_EVENTS };
+        let recruits = JSON.parse(localStorage.getItem('lw_alliance_recruits')) || [...DEFAULT_RECRUITS];
+
+        let isAdminMode = true;
+        let activeCategoryFilter = 'ALL';
+        let activeReaderGuideId = null;
+
+        // ==========================================
+        // 2. ADMIN MODE & THEME ENGINE
+        // ==========================================
+        function setTheme(themeName) {
+            allianceSettings.theme = themeName;
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('lw_alliance_settings', JSON.stringify(allianceSettings));
+            showToast(`Command theme switched to ${themeName.toUpperCase()}.`, 'info');
+        }
+
+        function handleAdminToggle() {
+            if (isAdminMode) {
+                isAdminMode = false;
+                updateAdminUI();
+                showToast('Switched to Member View Mode (Editing locked).', 'info');
+            } else {
+                if (allianceSettings.pin && allianceSettings.pin.trim() !== '') {
+                    document.getElementById('pin-verify-input').value = '';
+                    document.getElementById('pin-modal').classList.remove('hidden');
+                    document.getElementById('pin-modal').classList.add('flex');
+                    document.getElementById('pin-verify-input').focus();
+                } else {
+                    isAdminMode = true;
+                    updateAdminUI();
+                    showToast('Admin Edit Mode unlocked!', 'success');
+                }
+            }
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pin-verify-input').value;
+            if (entered === allianceSettings.pin) {
+                isAdminMode = true;
+                closePinModal();
+                updateAdminUI();
+                showToast('PIN Verified! Admin Edit Mode unlocked.', 'success');
+            } else {
+                showToast('Incorrect Admin PIN.', 'error');
+            }
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            document.getElementById('pin-modal').classList.remove('flex');
+        }
+
+        function updateAdminUI() {
+            const btn = document.getElementById('admin-mode-btn');
+            const label = document.getElementById('admin-mode-label');
+            const icon = document.getElementById('admin-lock-icon');
+
+            if (isAdminMode) {
+                document.body.classList.add('admin-mode');
+                btn.className = 'px-3 py-2 rounded-lg bg-radar-500/15 hover:bg-radar-500/25 border border-radar-500/50 text-radar-400 font-mono font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5';
+                label.textContent = 'Edit Mode: ON';
+                icon.setAttribute('data-lucide', 'unlock');
+            } else {
+                document.body.classList.remove('admin-mode');
+                document.getElementById('edit-panel').classList.add('hidden');
+                btn.className = 'px-3 py-2 rounded-lg bg-tactical-800 hover:bg-tactical-700 border border-tactical-600 text-slate-400 font-mono font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5';
+                label.textContent = 'Member View';
+                icon.setAttribute('data-lucide', 'lock');
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 3. APPLY SETTINGS & JSON EXPORT / IMPORT
+        // ==========================================
+        function applyAllianceSettings() {
+            document.documentElement.setAttribute('data-theme', allianceSettings.theme || 'amber');
+
+            const formattedTag = allianceSettings.tag.startsWith('[') ? allianceSettings.tag : `[${allianceSettings.tag}]`;
+            const formattedServer = allianceSettings.server.startsWith('#') ? allianceSettings.server : `#${allianceSettings.server}`;
+
+            document.getElementById('nav-tag').textContent = formattedTag;
+            document.getElementById('nav-name').textContent = allianceSettings.name;
+            document.getElementById('nav-server').textContent = ` ${formattedServer}`;
+            
+            document.getElementById('hero-tag').textContent = formattedTag;
+            document.getElementById('hero-name').textContent = allianceSettings.name;
+            document.getElementById('hero-server').textContent = formattedServer;
+            document.getElementById('footer-tag').textContent = formattedTag;
+
+            document.getElementById('stat-power').textContent = allianceSettings.power || '4.82 BILLION';
+            document.getElementById('stat-roster').textContent = allianceSettings.roster || '96 / 100';
+            document.getElementById('stat-league').textContent = allianceSettings.league || 'DIAMOND TIER';
+            document.getElementById('stat-gift').textContent = allianceSettings.gift || 'LVL 24';
+
+            document.getElementById('display-announcement').textContent = allianceSettings.announcement;
+            document.getElementById('display-coords').textContent = `Hive Coords: ${allianceSettings.coords || 'X:512 Y:488'} (Copy)`;
+            document.getElementById('hero-discord-btn').href = allianceSettings.discord || 'https://discord.com';
+
+            // Populate edit inputs
+            document.getElementById('input-tag').value = allianceSettings.tag.replace(/[\[\]]/g, '');
+            document.getElementById('input-name').value = allianceSettings.name;
+            document.getElementById('input-server').value = allianceSettings.server.replace('#', '');
+            document.getElementById('input-coords').value = allianceSettings.coords || 'X:512 Y:488';
+            document.getElementById('input-pin').value = allianceSettings.pin || '';
+            document.getElementById('input-power').value = allianceSettings.power || '4.82 BILLION';
+            document.getElementById('input-roster').value = allianceSettings.roster || '96 / 100';
+            document.getElementById('input-league').value = allianceSettings.league || 'DIAMOND TIER';
+            document.getElementById('input-gift').value = allianceSettings.gift || 'LVL 24';
+            document.getElementById('input-discord').value = allianceSettings.discord;
+            document.getElementById('input-announcement').value = allianceSettings.announcement;
+        }
+
+        function toggleEditPanel() {
+            if (!isAdminMode) {
+                showToast('Unlock Edit Mode in the top bar first.', 'info');
+                return;
+            }
+            document.getElementById('edit-panel').classList.toggle('hidden');
+        }
+
+        function saveAllianceSettings() {
+            allianceSettings = {
+                ...allianceSettings,
+                tag: document.getElementById('input-tag').value.trim().toUpperCase() || DEFAULT_SETTINGS.tag,
+                name: document.getElementById('input-name').value.trim().toUpperCase() || DEFAULT_SETTINGS.name,
+                server: document.getElementById('input-server').value.trim() || DEFAULT_SETTINGS.server,
+                coords: document.getElementById('input-coords').value.trim() || DEFAULT_SETTINGS.coords,
+                pin: document.getElementById('input-pin').value.trim(),
+                power: document.getElementById('input-power').value.trim().toUpperCase() || DEFAULT_SETTINGS.power,
+                roster: document.getElementById('input-roster').value.trim().toUpperCase() || DEFAULT_SETTINGS.roster,
+                league: document.getElementById('input-league').value.trim().toUpperCase() || DEFAULT_SETTINGS.league,
+                gift: document.getElementById('input-gift').value.trim().toUpperCase() || DEFAULT_SETTINGS.gift,
+                discord: document.getElementById('input-discord').value.trim() || DEFAULT_SETTINGS.discord,
+                announcement: document.getElementById('input-announcement').value.trim() || DEFAULT_SETTINGS.announcement
+            };
+            localStorage.setItem('lw_alliance_settings', JSON.stringify(allianceSettings));
+            applyAllianceSettings();
+            toggleEditPanel();
+            showToast('Alliance profile & settings saved!', 'success');
+        }
+
+        function exportSiteJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                settings: allianceSettings,
+                guides: allianceGuides,
+                officers: allianceOfficers,
+                rules: allianceRules,
+                events: allianceEvents
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const slug = allianceSettings.tag.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'alliance';
+            a.href = url;
+            a.download = `lastwar_${slug}_portal_backup.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded full Alliance Site & Guides JSON backup!', 'success');
+        }
+
+        function importSiteJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.settings) {
+                        allianceSettings = { ...DEFAULT_SETTINGS, ...data.settings };
+                        localStorage.setItem('lw_alliance_settings', JSON.stringify(allianceSettings));
+                    }
+                    if (Array.isArray(data.guides)) {
+                        allianceGuides = data.guides;
+                        localStorage.setItem('lw_alliance_guides', JSON.stringify(allianceGuides));
+                    }
+                    if (Array.isArray(data.officers)) {
+                        allianceOfficers = data.officers;
+                        localStorage.setItem('lw_alliance_officers', JSON.stringify(allianceOfficers));
+                    }
+                    if (Array.isArray(data.rules)) {
+                        allianceRules = data.rules;
+                        localStorage.setItem('lw_alliance_rules', JSON.stringify(allianceRules));
+                    }
+                    if (data.events) {
+                        allianceEvents = { ...DEFAULT_EVENTS, ...data.events };
+                        localStorage.setItem('lw_alliance_events', JSON.stringify(allianceEvents));
+                    }
+                    applyAllianceSettings();
+                    renderGuides();
+                    renderOfficers();
+                    renderRules();
+                    applyEventCards();
+                    showToast('Successfully imported Alliance Site & Guides backup!', 'success');
+                } catch (err) {
+                    showToast('Invalid JSON backup file.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllianceDefaults() {
+            allianceSettings = { ...DEFAULT_SETTINGS };
+            allianceGuides = [...DEFAULT_GUIDES];
+            allianceOfficers = [...DEFAULT_OFFICERS];
+            allianceRules = [...DEFAULT_RULES];
+            allianceEvents = { ...DEFAULT_EVENTS };
+            localStorage.setItem('lw_alliance_settings', JSON.stringify(allianceSettings));
+            localStorage.setItem('lw_alliance_guides', JSON.stringify(allianceGuides));
+            localStorage.setItem('lw_alliance_officers', JSON.stringify(allianceOfficers));
+            localStorage.setItem('lw_alliance_rules', JSON.stringify(allianceRules));
+            localStorage.setItem('lw_alliance_events', JSON.stringify(allianceEvents));
+            applyAllianceSettings();
+            renderGuides();
+            renderOfficers();
+            renderRules();
+            applyEventCards();
+            showToast('Restored default alliance site and starter guides.', 'info');
+        }
+
+        // ==========================================
+        // 4. ALLIANCE GUIDES & MARKDOWN WIKI ENGINE
+        // ==========================================
+        const GUIDE_CATEGORIES = ['ALL', 'VS Duel', 'Combat & Heroes', 'Events & War', 'Base & Tech', 'Rules & Onboarding'];
+
+        function renderGuideCategories() {
+            const container = document.getElementById('guide-category-filters');
+            container.innerHTML = GUIDE_CATEGORIES.map(cat => {
+                const active = activeCategoryFilter === cat;
+                return `
+                    <button onclick="setGuideCategory('${cat}')" class="px-3 py-1.5 rounded-lg font-mono text-xs font-semibold transition ${
+                        active 
+                        ? 'bg-accent-500 text-obsidian shadow-md' 
+                        : 'bg-obsidian/80 text-slate-400 hover:text-white border border-tactical-700'
+                    }">
+                        ${cat === 'ALL' ? 'ALL GUIDES' : cat.toUpperCase()}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setGuideCategory(cat) {
+            activeCategoryFilter = cat;
+            renderGuideCategories();
+            renderGuides();
+        }
+
+        function renderGuides() {
+            const grid = document.getElementById('guides-grid');
+            const query = (document.getElementById('guide-search-input').value || '').toLowerCase().trim();
+
+            const filtered = allianceGuides
+                .filter(g => activeCategoryFilter === 'ALL' || g.category === activeCategoryFilter)
+                .filter(g => !query || g.title.toLowerCase().includes(query) || g.summary.toLowerCase().includes(query) || g.content.toLowerCase().includes(query))
+                .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="md:col-span-2 tactical-card rounded-xl p-10 text-center space-y-3">
+                        <p class="text-slate-400 font-mono text-sm">No guides matched your current filter or search.</p>
+                        <button onclick="openGuideEditor()" class="admin-only px-4 py-2 rounded-lg bg-accent-500 text-obsidian font-display font-bold uppercase text-sm">+ Write First Guide</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(g => `
+                <article class="tactical-card rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-accent-500/60 transition group">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-accent-500/15 border border-accent-500/35 text-accent-400 font-mono font-bold text-[10px] uppercase">
+                                    ${escapeHTML(g.category)}
+                                </span>
+                                ${g.pinned ? '<span class="px-2 py-0.5 rounded bg-radar-500/15 border border-radar-500/35 text-radar-400 font-mono font-bold text-[10px] uppercase flex items-center gap-1"><i data-lucide="pin" class="w-2.5 h-2.5"></i> PINNED</span>' : ''}
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-500">${escapeHTML(g.updated || '')}</span>
+                        </div>
+
+                        <h3 onclick="openGuideReader('${g.id}')" class="font-display font-bold text-xl text-white group-hover:text-accent-400 transition cursor-pointer leading-snug">
+                            ${escapeHTML(g.title)}
+                        </h3>
+
+                        <p class="text-sm text-slate-400 line-clamp-2 leading-relaxed">
+                            ${escapeHTML(g.summary)}
+                        </p>
+                    </div>
+
+                    <div class="pt-3 border-t border-tactical-700/70 flex items-center justify-between gap-2">
+                        <span class="text-xs font-mono text-slate-400 truncate">${escapeHTML(g.author || 'Alliance Command')}</span>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openGuideEditor('${g.id}')" class="admin-only p-1.5 rounded-lg bg-tactical-800 hover:bg-tactical-700 text-accent-400 transition" title="Edit Guide">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteGuide('${g.id}')" class="admin-only p-1.5 rounded-lg bg-tactical-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition" title="Delete Guide">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openGuideReader('${g.id}')" class="px-3 py-1.5 rounded-lg bg-tactical-800 group-hover:bg-accent-500 text-slate-200 group-hover:text-obsidian font-mono font-bold text-xs uppercase transition flex items-center gap-1">
+                                <span>Read Guide</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Lightweight Safe Markdown Parser (Headings, Bold, Lists, Blockquotes, Code, Tables)
+        function parseMarkdown(md) {
+            const lines = escapeHTML(md).split('\n');
+            let html = '';
+            let inList = false;
+            let inTable = false;
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i];
+
+                // Inline formatting
+                line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                line = line.replace(/`(.+?)`/g, '<code>$1</code>');
+
+                // Table row detection
+                if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    const cells = line.trim().slice(1, -1).split('|').map(c => c.trim());
+                    // Skip separator row | --- | --- |
+                    if (cells.every(c => /^[-:]+$/.test(c))) continue;
+
+                    if (!inTable) {
+                        inTable = true;
+                        html += '<table><thead><tr>' + cells.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+                    } else {
+                        html += '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+                    }
+                    continue;
+                } else if (inTable) {
+                    html += '</tbody></table>';
+                    inTable = false;
+                }
+
+                // Bullet list detection
+                if (line.trim().startsWith('- ') || line.trim().startsWith('* ')) {
+                    if (!inList) { html += '<ul>'; inList = true; }
+                    html += `<li>${line.trim().substring(2)}</li>`;
+                    continue;
+                } else if (inList) {
+                    html += '</ul>';
+                    inList = false;
+                }
+
+                // Headings & Blockquotes
+                if (line.startsWith('### ')) {
+                    html += `<h3>${line.substring(4)}</h3>`;
+                } else if (line.startsWith('## ')) {
+                    html += `<h2>${line.substring(3)}</h2>`;
+                } else if (line.startsWith('# ')) {
+                    html += `<h1>${line.substring(2)}</h1>`;
+                } else if (line.startsWith('&gt; ')) {
+                    html += `<blockquote>${line.substring(5)}</blockquote>`;
+                } else if (line.trim() !== '') {
+                    html += `<p>${line}</p>`;
+                }
+            }
+
+            if (inList) html += '</ul>';
+            if (inTable) html += '</tbody></table>';
+            return html;
+        }
+
+        function openGuideReader(id) {
+            const guide = allianceGuides.find(g => g.id === id);
+            if (!guide) return;
+            activeReaderGuideId = id;
+
+            document.getElementById('reader-category').textContent = guide.category;
+            document.getElementById('reader-author').textContent = `BY ${guide.author || 'ALLIANCE COMMAND'}`;
+            document.getElementById('reader-updated').textContent = guide.updated ? `• ${guide.updated}` : '';
+            document.getElementById('reader-title').textContent = guide.title;
+            document.getElementById('reader-body').innerHTML = parseMarkdown(guide.content);
+
+            const editBtn = document.getElementById('reader-edit-btn');
+            editBtn.onclick = () => {
+                closeGuideReader();
+                openGuideEditor(id);
+            };
+
+            const modal = document.getElementById('guide-reader-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeGuideReader() {
+            const modal = document.getElementById('guide-reader-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeReaderGuideId = null;
+        }
+
+        function copyGuideForDiscord() {
+            const guide = allianceGuides.find(g => g.id === activeReaderGuideId);
+            if (!guide) return;
+            const formatted = `📌 **[${allianceSettings.tag}] ALLIANCE GUIDE: ${guide.title.toUpperCase()}**\n*Category: ${guide.category} | Author: ${guide.author}*\n\n${guide.summary}\n\n${guide.content}`;
+            const ta = document.createElement('textarea');
+            ta.value = formatted;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Formatted guide copied! Ready to paste into Discord.', 'success');
+        }
+
+        function openGuideEditor(id = null) {
+            if (!isAdminMode) {
+                showToast('Unlock Edit Mode in the top bar to create or edit guides.', 'info');
+                return;
+            }
+            switchEditorTab('write');
+            const heading = document.getElementById('editor-modal-heading');
+
+            if (id) {
+                const guide = allianceGuides.find(g => g.id === id);
+                if (!guide) return;
+                heading.textContent = 'Edit Alliance Guide';
+                document.getElementById('edit-guide-id').value = guide.id;
+                document.getElementById('edit-guide-title').value = guide.title;
+                document.getElementById('edit-guide-category').value = guide.category;
+                document.getElementById('edit-guide-author').value = guide.author || '';
+                document.getElementById('edit-guide-pinned').checked = !!guide.pinned;
+                document.getElementById('edit-guide-summary').value = guide.summary;
+                document.getElementById('edit-guide-content').value = guide.content;
+            } else {
+                heading.textContent = 'Create New Alliance Guide';
+                document.getElementById('guide-editor-form').reset();
+                document.getElementById('edit-guide-id').value = '';
+                document.getElementById('edit-guide-author').value = `R5 • ${allianceOfficers[0]?.name || 'Command'}`;
+            }
+
+            const modal = document.getElementById('guide-editor-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGuideEditor() {
+            const modal = document.getElementById('guide-editor-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchEditorTab(mode) {
+            const textarea = document.getElementById('edit-guide-content');
+            const preview = document.getElementById('edit-guide-preview');
+            const writeBtn = document.getElementById('tab-write-btn');
+            const prevBtn = document.getElementById('tab-preview-btn');
+
+            if (mode === 'preview') {
+                preview.innerHTML = parseMarkdown(textarea.value || '*Nothing to preview yet...*');
+                textarea.classList.add('hidden');
+                preview.classList.remove('hidden');
+                prevBtn.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-accent-500 text-obsidian';
+                writeBtn.className = 'px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white';
+            } else {
+                preview.classList.add('hidden');
+                textarea.classList.remove('hidden');
+                writeBtn.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-accent-500 text-obsidian';
+                prevBtn.className = 'px-2.5 py-1 rounded text-xs font-mono text-slate-400 hover:text-white';
+            }
+        }
+
+        function insertMarkdown(prefix, suffix) {
+            const ta = document.getElementById('edit-guide-content');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.substring(start, end) || 'Text';
+            ta.value = ta.value.substring(0, start) + prefix + selected + suffix + ta.value.substring(end);
+            ta.focus();
+        }
+
+        function saveGuide(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-guide-id').value;
+            const today = new Date().toISOString().split('T')[0];
+
+            const guideObj = {
+                id: id || 'guide-' + Date.now(),
+                title: document.getElementById('edit-guide-title').value.trim(),
+                category: document.getElementById('edit-guide-category').value,
+                author: document.getElementById('edit-guide-author').value.trim() || 'Alliance Command',
+                pinned: document.getElementById('edit-guide-pinned').checked,
+                summary: document.getElementById('edit-guide-summary').value.trim(),
+                content: document.getElementById('edit-guide-content').value.trim(),
+                updated: today
+            };
+
+            if (id) {
+                const idx = allianceGuides.findIndex(g => g.id === id);
+                if (idx !== -1) allianceGuides[idx] = guideObj;
+                showToast('Guide updated and published!', 'success');
+            } else {
+                allianceGuides.unshift(guideObj);
+                showToast('New guide added to Alliance Wiki!', 'success');
+            }
+
+            localStorage.setItem('lw_alliance_guides', JSON.stringify(allianceGuides));
+            renderGuides();
+            closeGuideEditor();
+        }
+
+        function deleteGuide(id) {
+            allianceGuides = allianceGuides.filter(g => g.id !== id);
+            localStorage.setItem('lw_alliance_guides', JSON.stringify(allianceGuides));
+            renderGuides();
+            showToast('Guide deleted from wiki.', 'info');
+        }
+
+        // ==========================================
+        // 5. EDITABLE OFFICERS, RULES & EVENT CARDS
+        // ==========================================
+        function renderOfficers() {
+            const grid = document.getElementById('officers-grid');
+            grid.innerHTML = allianceOfficers.map((off, idx) => {
+                const isR5 = off.role.includes('R5');
+                return `
+                    <div class="tactical-card rounded-xl p-4 flex items-start justify-between gap-3 ${isR5 ? 'border-accent-500/50' : ''}">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-lg ${isR5 ? 'bg-accent-500/20 border-accent-500 text-accent-400' : 'bg-tactical-800 border-tactical-600 text-cyber-400'} border flex items-center justify-center font-display font-bold text-sm shrink-0">
+                                ${isR5 ? 'R5' : 'R4'}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-1.5 py-0.5 rounded ${isR5 ? 'bg-accent-500 text-obsidian' : 'bg-tactical-800 text-slate-300'} font-mono font-bold text-[10px] uppercase">${escapeHTML(off.role)}</span>
+                                    <span class="text-xs font-mono text-slate-400">${escapeHTML(off.hq)}</span>
+                                </div>
+                                <h3 class="font-display font-bold text-lg text-white mt-0.5">${escapeHTML(off.name)}</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(off.desc)}</p>
+                            </div>
+                        </div>
+                        <div class="admin-only flex flex-col gap-1 shrink-0">
+                            <button onclick="openOfficerModal(${idx})" class="p-1 rounded bg-tactical-800 hover:bg-tactical-700 text-accent-400" title="Edit"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                            <button onclick="deleteOfficer(${idx})" class="p-1 rounded bg-tactical-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400" title="Remove"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openOfficerModal(idx = null) {
+            document.getElementById('off-index').value = idx !== null ? idx : '';
+            if (idx !== null && allianceOfficers[idx]) {
+                document.getElementById('officer-modal-title').textContent = 'Edit Officer';
+                document.getElementById('off-role').value = allianceOfficers[idx].role;
+                document.getElementById('off-hq').value = allianceOfficers[idx].hq;
+                document.getElementById('off-name').value = allianceOfficers[idx].name;
+                document.getElementById('off-desc').value = allianceOfficers[idx].desc;
+            } else {
+                document.getElementById('officer-modal-title').textContent = 'Add Officer';
+                document.getElementById('off-role').value = 'R4 WARLORD';
+                document.getElementById('off-hq').value = 'HQ 28';
+                document.getElementById('off-name').value = '';
+                document.getElementById('off-desc').value = '';
+            }
+            document.getElementById('officer-modal').classList.remove('hidden');
+            document.getElementById('officer-modal').classList.add('flex');
+        }
+
+        function closeOfficerModal() {
+            document.getElementById('officer-modal').classList.add('hidden');
+            document.getElementById('officer-modal').classList.remove('flex');
+        }
+
+        function saveOfficer(e) {
+            e.preventDefault();
+            const idx = document.getElementById('off-index').value;
+            const obj = {
+                role: document.getElementById('off-role').value,
+                hq: document.getElementById('off-hq').value.trim(),
+                name: document.getElementById('off-name').value.trim(),
+                desc: document.getElementById('off-desc').value.trim()
+            };
+            if (idx !== '') {
+                allianceOfficers[parseInt(idx, 10)] = obj;
+            } else {
+                allianceOfficers.push(obj);
+            }
+            localStorage.setItem('lw_alliance_officers', JSON.stringify(allianceOfficers));
+            renderOfficers();
+            closeOfficerModal();
+            showToast('High Command roster updated!', 'success');
+        }
+
+        function deleteOfficer(idx) {
+            allianceOfficers.splice(idx, 1);
+            localStorage.setItem('lw_alliance_officers', JSON.stringify(allianceOfficers));
+            renderOfficers();
+            showToast('Officer removed.', 'info');
+        }
+
+        function renderRules() {
+            const grid = document.getElementById('rules-grid');
+            grid.innerHTML = allianceRules.map((rule, idx) => `
+                <div class="tactical-card rounded-xl p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-accent-500/15 border border-accent-500/40 text-accent-400 font-mono font-bold text-xs">0${idx + 1}</span>
+                                <h3 class="font-display font-bold text-lg uppercase tracking-wide text-white">${escapeHTML(rule.title)}</h3>
+                            </div>
+                            <div class="admin-only flex items-center gap-1 shrink-0">
+                                <button onclick="openRuleModal(${idx})" class="p-1 rounded bg-tactical-800 hover:bg-tactical-700 text-accent-400" title="Edit Rule"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                                <button onclick="deleteRule(${idx})" class="p-1 rounded bg-tactical-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400" title="Delete Rule"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">${escapeHTML(rule.body)}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openRuleModal(idx = null) {
+            document.getElementById('rule-index').value = idx !== null ? idx : '';
+            if (idx !== null && allianceRules[idx]) {
+                document.getElementById('rule-modal-title').textContent = 'Edit Alliance Directive';
+                document.getElementById('rule-title').value = allianceRules[idx].title;
+                document.getElementById('rule-body').value = allianceRules[idx].body;
+            } else {
+                document.getElementById('rule-modal-title').textContent = 'Add New Directive';
+                document.getElementById('rule-title').value = '';
+                document.getElementById('rule-body').value = '';
+            }
+            document.getElementById('rule-modal').classList.remove('hidden');
+            document.getElementById('rule-modal').classList.add('flex');
+        }
+
+        function closeRuleModal() {
+            document.getElementById('rule-modal').classList.add('hidden');
+            document.getElementById('rule-modal').classList.remove('flex');
+        }
+
+        function saveRule(e) {
+            e.preventDefault();
+            const idx = document.getElementById('rule-index').value;
+            const obj = {
+                title: document.getElementById('rule-title').value.trim(),
+                body: document.getElementById('rule-body').value.trim()
+            };
+            if (idx !== '') {
+                allianceRules[parseInt(idx, 10)] = obj;
+            } else {
+                allianceRules.push(obj);
+            }
+            localStorage.setItem('lw_alliance_rules', JSON.stringify(allianceRules));
+            renderRules();
+            closeRuleModal();
+            showToast('Alliance Directive saved!', 'success');
+        }
+
+        function deleteRule(idx) {
+            allianceRules.splice(idx, 1);
+            localStorage.setItem('lw_alliance_rules', JSON.stringify(allianceRules));
+            renderRules();
+            showToast('Rule removed.', 'info');
+        }
+
+        function applyEventCards() {
+            document.getElementById('ev1-title').textContent = allianceEvents.ev1Title;
+            document.getElementById('ev1-desc').textContent = allianceEvents.ev1Desc;
+            document.getElementById('ev1-sched').textContent = allianceEvents.ev1Sched;
+
+            document.getElementById('ev2-title').textContent = allianceEvents.ev2Title;
+            document.getElementById('ev2-desc').textContent = allianceEvents.ev2Desc;
+            document.getElementById('ev2-sched').textContent = allianceEvents.ev2Sched;
+
+            document.getElementById('ev3-title').textContent = allianceEvents.ev3Title;
+            document.getElementById('ev3-desc').textContent = allianceEvents.ev3Desc;
+            document.getElementById('ev3-sched').textContent = allianceEvents.ev3Sched;
+        }
+
+        function openTimersModal() {
+            document.getElementById('edit-ev1-title').value = allianceEvents.ev1Title;
+            document.getElementById('edit-ev1-desc').value = allianceEvents.ev1Desc;
+            document.getElementById('edit-ev1-sched').value = allianceEvents.ev1Sched;
+            document.getElementById('edit-ev2-title').value = allianceEvents.ev2Title;
+            document.getElementById('edit-ev2-desc').value = allianceEvents.ev2Desc;
+            document.getElementById('edit-ev2-sched').value = allianceEvents.ev2Sched;
+            document.getElementById('edit-ev3-title').value = allianceEvents.ev3Title;
+            document.getElementById('edit-ev3-desc').value = allianceEvents.ev3Desc;
+            document.getElementById('edit-ev3-sched').value = allianceEvents.ev3Sched;
+            document.getElementById('timers-modal').classList.remove('hidden');
+            document.getElementById('timers-modal').classList.add('flex');
+        }
+
+        function closeTimersModal() {
+            document.getElementById('timers-modal').classList.add('hidden');
+            document.getElementById('timers-modal').classList.remove('flex');
+        }
+
+        function saveEventCards(e) {
+            e.preventDefault();
+            allianceEvents = {
+                ev1Title: document.getElementById('edit-ev1-title').value.trim() || DEFAULT_EVENTS.ev1Title,
+                ev1Desc: document.getElementById('edit-ev1-desc').value.trim() || DEFAULT_EVENTS.ev1Desc,
+                ev1Sched: document.getElementById('edit-ev1-sched').value.trim() || DEFAULT_EVENTS.ev1Sched,
+                ev2Title: document.getElementById('edit-ev2-title').value.trim() || DEFAULT_EVENTS.ev2Title,
+                ev2Desc: document.getElementById('edit-ev2-desc').value.trim() || DEFAULT_EVENTS.ev2Desc,
+                ev2Sched: document.getElementById('edit-ev2-sched').value.trim() || DEFAULT_EVENTS.ev2Sched,
+                ev3Title: document.getElementById('edit-ev3-title').value.trim() || DEFAULT_EVENTS.ev3Title,
+                ev3Desc: document.getElementById('edit-ev3-desc').value.trim() || DEFAULT_EVENTS.ev3Desc,
+                ev3Sched: document.getElementById('edit-ev3-sched').value.trim() || DEFAULT_EVENTS.ev3Sched
+            };
+            localStorage.setItem('lw_alliance_events', JSON.stringify(allianceEvents));
+            applyEventCards();
+            closeTimersModal();
+            showToast('Event schedules updated!', 'success');
+        }
+
+        // ==========================================
+        // 6. ALLIANCE DUEL (VS) 6-DAY MATRIX DATA
+        // ==========================================
+        const VS_DAYS = [
+            {
+                day: 1,
+                title: 'Radar Training',
+                shortName: 'MON // DAY 1',
+                armsRaceOverlap: 'Drone Boost & Hero Advancement windows',
+                summary: 'Hoard Radar missions on Sunday (stop claiming when 1 below cap) so you can dump a massive stack right after 00:00 UTC Monday reset.',
+                tasks: [
+                    { action: 'Complete Radar Missions', tip: 'Save up to 35+ stacked tasks from Sunday.' },
+                    { action: 'Use Stamina (10 pts per 1 Stamina)', tip: 'Rally Doom Elites during Hero Advancement Arms Race.' },
+                    { action: 'Upgrade Drone Parts & Data', tip: 'Save Battle Data & Drone Components specifically for Day 1!' },
+                    { action: 'Gather Resources (Food/Iron/Gold)', tip: 'Recall gatherers right AFTER 00:00 UTC reset.' }
+                ]
+            },
+            {
+                day: 2,
+                title: 'Base Expansion',
+                shortName: 'TUE // DAY 2',
+                armsRaceOverlap: 'City Building (Every 4h rotation)',
+                summary: 'Pop Secretary of Development buff before completing major HQ or Tech Center upgrades. Align Construction speedups with the City Building Arms Race.',
+                tasks: [
+                    { action: 'Increase Building Power (+1 pt/power)', tip: 'Pre-cook HQ, Barracks, or Tech Center to finish on Tuesday.' },
+                    { action: 'Use Construction Speedups', tip: 'Only burn speedups during the City Building Arms Race window!' },
+                    { action: 'Dispatch UR (Gold) Intercity Trucks', tip: 'Refresh trucks for UR quality; request ally escort.' },
+                    { action: 'Perform Legendary Secret Tasks', tip: 'Refresh Secret Tasks to UR (Gold) for max VS points.' }
+                ]
+            },
+            {
+                day: 3,
+                title: 'Age of Science',
+                shortName: 'WED // DAY 3',
+                armsRaceOverlap: 'Tech Research (Every 4h rotation)',
+                summary: 'Grab the Secretary of Science Capitol buff before popping long Alliance Duel or Special Forces researches. Valor Badges give huge point spikes.',
+                tasks: [
+                    { action: 'Increase Tech Power & Use Research Speedups', tip: 'Sync with Tech Research Arms Race for double rewards.' },
+                    { action: 'Consume Valor Badges', tip: 'Focus on "Alliance Duel" tree first to unlock 2x VS point rewards!' },
+                    { action: 'Open Drone Component Chests', tip: 'Lvl 3-5 Drone Component chests grant massive Day 3 points.' }
+                ]
+            },
+            {
+                day: 4,
+                title: 'Train Heroes',
+                shortName: 'THU // DAY 4',
+                armsRaceOverlap: 'Hero Advancement (Every 4h rotation)',
+                summary: 'The biggest point-scoring day of the week! Never spend Hero Recruitment Tickets, Hero EXP, or Legendary Shards outside of Thursday.',
+                tasks: [
+                    { action: 'Use Legendary Hero Recruitment Tickets', tip: '10-pull tickets during Hero Advancement Arms Race.' },
+                    { action: 'Spend Hero EXP & Star-Up Shards', tip: 'Prioritize UR Tank/Aircraft main squad heroes (Kimberly, Murphy, DVA).' },
+                    { action: 'Use Skill Medals', tip: 'Upgrade primary combat skills on your 1st Squad.' }
+                ]
+            },
+            {
+                day: 5,
+                title: 'Total Mobilization',
+                shortName: 'FRI // DAY 5',
+                armsRaceOverlap: 'Unit Progression + City Building + Tech Research',
+                summary: 'Promote lower-tier troops up to your highest unlocked tier (e.g., T7 -> T8/T9) for fast points, and SHIELD UP before 23:45 UTC!',
+                tasks: [
+                    { action: 'Train & Promote Troops', tip: 'Use the "Ladder Method" (promote T6->T7->T8) during Unit Progression Arms Race.' },
+                    { action: 'Use Construction, Research & Training Speedups', tip: 'All three speedup types score points on Day 5.' },
+                    { action: 'MANDATORY SHIELD CHECK @ 23:45 UTC', tip: 'Activate 8h/24h Peace Shield before Day 6 Enemy Buster begins!' }
+                ]
+            },
+            {
+                day: 6,
+                title: 'Enemy Buster',
+                shortName: 'SAT // DAY 6',
+                armsRaceOverlap: 'Enemy Buster / Capitol War',
+                summary: 'Cross-server PvP warfare! Port to the rival Warzone to hunt unshielded tiles and bases, or reinforce burning allies. Never drop shield if offline.',
+                tasks: [
+                    { action: 'Eliminate Rival Server Troops', tip: 'Higher tier kills (T8/T9/T10) yield exponentially more VS points.' },
+                    { action: 'Send UR Trucks & Secret Tasks', tip: 'Safe non-combat points if you are playing defensively.' },
+                    { action: 'Use Healing Speedups', tip: 'Heal wounded troops in batches using alliance help.' }
+                ]
+            }
+        ];
+
+        let selectedVsDay = 1;
+
+        function initVsDuelTracker() {
+            const utcDay = new Date().getUTCDay();
+            const todayBadge = document.getElementById('vs-today-badge');
+
+            if (utcDay === 0) {
+                selectedVsDay = 1;
+                todayBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyber-400 animate-ping"></span><span>SUNDAY PREP: STACK RADAR FOR DAY 1!</span>`;
+            } else {
+                selectedVsDay = utcDay;
+                const currentObj = VS_DAYS.find(d => d.day === utcDay);
+                todayBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-radar-400 animate-ping"></span><span>ACTIVE TODAY: DAY ${utcDay} (${currentObj.title.toUpperCase()})</span>`;
+            }
+
+            renderVsTabs(utcDay);
+            renderVsDetail(selectedVsDay);
+        }
+
+        function renderVsTabs(utcDay) {
+            const container = document.getElementById('vs-day-tabs');
+            container.innerHTML = VS_DAYS.map(item => {
+                const isSelected = item.day === selectedVsDay;
+                const isToday = item.day === utcDay;
+                return `
+                    <button onclick="selectVsDay(${item.day})" class="text-left p-3.5 rounded-xl border transition-all relative ${
+                        isSelected 
+                        ? 'bg-accent-500/15 border-accent-500 shadow-lg shadow-accent-500/10' 
+                        : 'bg-tactical-900/80 border-tactical-700 hover:border-tactical-500'
+                    }">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-mono font-bold ${isSelected ? 'text-accent-400' : 'text-slate-400'}">${item.shortName}</span>
+                            ${isToday ? '<span class="px-1.5 py-0.2 rounded bg-radar-500 text-obsidian font-mono font-bold text-[9px]">TODAY</span>' : ''}
+                        </div>
+                        <div class="font-display font-bold text-base sm:text-lg text-white leading-tight">${item.title}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectVsDay(dayNum) {
+            selectedVsDay = dayNum;
+            renderVsTabs(new Date().getUTCDay());
+            renderVsDetail(dayNum);
+        }
+
+        function renderVsDetail(dayNum) {
+            const data = VS_DAYS.find(d => d.day === dayNum);
+            document.getElementById('vs-day-detail').innerHTML = `
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-tactical-700/80">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-0.5 rounded bg-accent-500 text-obsidian font-mono font-bold text-xs">DAY ${data.day}</span>
+                            <h3 class="font-display font-bold text-2xl sm:text-3xl text-white uppercase">${data.title}</h3>
+                        </div>
+                        <p class="text-slate-300 text-sm mt-2 max-w-3xl">${data.summary}</p>
+                    </div>
+                    <div class="bg-cyber-500/10 border border-cyber-500/40 rounded-lg px-4 py-3 shrink-0">
+                        <span class="text-[10px] font-mono uppercase text-cyber-400 block">2X ARMS RACE OVERLAP</span>
+                        <span class="text-xs sm:text-sm font-semibold text-white">${data.armsRaceOverlap}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-5">
+                    ${data.tasks.map((t, idx) => `
+                        <div class="bg-obsidian/70 border border-tactical-700/80 rounded-lg p-3.5 flex items-start gap-3">
+                            <div class="w-6 h-6 rounded bg-accent-500/15 border border-accent-500/40 text-accent-400 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                0${idx + 1}
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-white">${t.action}</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">${t.tip}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 7. LIVE UTC CLOCK & EVENT COUNTDOWNS
+        // ==========================================
+        function getNextOccurrence(targetDays, targetHourUTC) {
+            const now = new Date();
+            let closest = null;
+
+            for (const dayOfWeek of targetDays) {
+                const candidate = new Date(Date.UTC(
+                    now.getUTCFullYear(),
+                    now.getUTCMonth(),
+                    now.getUTCDate(),
+                    targetHourUTC, 0, 0, 0
+                ));
+                const currentDay = now.getUTCDay();
+                let diffDays = (dayOfWeek - currentDay + 7) % 7;
+                candidate.setUTCDate(candidate.getUTCDate() + diffDays);
+
+                if (candidate <= now) candidate.setUTCDate(candidate.getUTCDate() + 7);
+                if (!closest || candidate < closest) closest = candidate;
+            }
+            return closest - now;
+        }
+
+        function formatDurationDHM(ms) {
+            const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            return `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m`;
+        }
+
+        function updateTimers() {
+            const now = new Date();
+            const hh = String(now.getUTCHours()).padStart(2, '0');
+            const mm = String(now.getUTCMinutes()).padStart(2, '0');
+            const ss = String(now.getUTCSeconds()).padStart(2, '0');
+            document.getElementById('live-utc-clock').textContent = `${hh}:${mm}:${ss} UTC`;
+
+            const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+            const diffReset = Math.max(0, Math.floor((nextReset - now) / 1000));
+            const rH = String(Math.floor(diffReset / 3600)).padStart(2, '0');
+            const rM = String(Math.floor((diffReset % 3600) / 60)).padStart(2, '0');
+            const rS = String(diffReset % 60).padStart(2, '0');
+            document.getElementById('reset-countdown').textContent = `${rH}:${rM}:${rS}`;
+
+            const nextArmsHour = (Math.floor(now.getUTCHours() / 4) + 1) * 4;
+            const nextArms = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), nextArmsHour, 0, 0));
+            const diffArms = Math.max(0, Math.floor((nextArms - now) / 1000));
+            const aH = String(Math.floor(diffArms / 3600)).padStart(2, '0');
+            const aM = String(Math.floor((diffArms % 3600) / 60)).padStart(2, '0');
+            document.getElementById('arms-race-timer').textContent = `${aH}h ${aM}m`;
+
+            document.getElementById('marshal-countdown').textContent = formatDurationDHM(getNextOccurrence([2, 4, 6], 18));
+            document.getElementById('desert-countdown').textContent = formatDurationDHM(Math.min(getNextOccurrence([5], 14), getNextOccurrence([5], 20)));
+            document.getElementById('capitol-countdown').textContent = formatDurationDHM(getNextOccurrence([6], 12));
+        }
+
+        // ==========================================
+        // 8. RECRUIT ROSTER & SPEEDUP CALCULATOR
+        // ==========================================
+        function renderRecruits() {
+            const list = document.getElementById('recruit-list');
+            document.getElementById('recruit-count').textContent = `${recruits.length} IN QUEUE`;
+
+            list.innerHTML = recruits.map((r, index) => `
+                <div class="bg-obsidian/80 border border-tactical-700/80 rounded-lg p-3 flex items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-sm text-white">${escapeHTML(r.name)}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-tactical-800 text-accent-400 font-mono text-[10px] font-bold">HQ ${r.hq}</span>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-400 mt-0.5">
+                            1ST SQUAD: <span class="text-cyber-400">${r.power}M</span> • ${escapeHTML(r.tz)}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                            r.status === 'APPROVED' 
+                            ? 'bg-radar-500/20 text-radar-400 border border-radar-500/40' 
+                            : 'bg-accent-500/15 text-accent-400 border border-accent-500/30'
+                        }">
+                            ${r.status}
+                        </span>
+                        <button onclick="removeRecruit(${index})" class="admin-only p-1 text-slate-500 hover:text-rose-400 transition" title="Remove entry">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function openApplyModal() {
+            document.getElementById('apply-modal').classList.remove('hidden');
+            document.getElementById('apply-modal').classList.add('flex');
+        }
+
+        function closeApplyModal() {
+            document.getElementById('apply-modal').classList.add('hidden');
+            document.getElementById('apply-modal').classList.remove('flex');
+        }
+
+        function submitApplication(e) {
+            e.preventDefault();
+            const name = document.getElementById('rec-name').value.trim();
+            const hq = parseInt(document.getElementById('rec-hq').value, 10);
+            const power = parseFloat(document.getElementById('rec-power').value).toFixed(1);
+            const tz = document.getElementById('rec-tz').value;
+
+            if (!name || isNaN(hq) || isNaN(power)) return;
+
+            recruits.unshift({
+                name,
+                hq,
+                power,
+                tz,
+                status: hq >= 24 && parseFloat(power) >= 12.0 ? 'APPROVED' : 'VETTING'
+            });
+
+            localStorage.setItem('lw_alliance_recruits', JSON.stringify(recruits));
+            renderRecruits();
+            document.getElementById('recruit-form').reset();
+            closeApplyModal();
+            showToast(`Commander ${name} added to the Recruit Queue!`, 'success');
+        }
+
+        function removeRecruit(idx) {
+            recruits.splice(idx, 1);
+            localStorage.setItem('lw_alliance_recruits', JSON.stringify(recruits));
+            renderRecruits();
+            showToast('Recruit entry cleared.', 'info');
+        }
+
+        function calculateSpeedups() {
+            const days = Math.max(0, parseFloat(document.getElementById('sp-days').value) || 0);
+            const hours = Math.max(0, parseFloat(document.getElementById('sp-hours').value) || 0);
+            const m5 = Math.max(0, parseFloat(document.getElementById('sp-5m').value) || 0);
+            const m1 = Math.max(0, parseFloat(document.getElementById('sp-1m').value) || 0);
+
+            const totalMinutes = (days * 1440) + (hours * 60) + (m5 * 5) + m1;
+            const totalHours = totalMinutes / 60;
+            const totalDays = totalHours / 24;
+            const estVsPoints = Math.round(totalMinutes * 120);
+
+            document.getElementById('res-total-hours').textContent = `${totalHours.toFixed(2)} HRS`;
+            document.getElementById('res-total-days').textContent = `(${totalDays.toFixed(2)} Days)`;
+            document.getElementById('res-total-mins').textContent = `${totalMinutes.toLocaleString()} MIN`;
+            document.getElementById('res-vs-points').textContent = `~${estVsPoints.toLocaleString()}`;
+        }
+
+        function resetSpeedupCalc() {
+            document.getElementById('sp-days').value = 0;
+            document.getElementById('sp-hours').value = 0;
+            document.getElementById('sp-5m').value = 0;
+            document.getElementById('sp-1m').value = 0;
+            calculateSpeedups();
+        }
+
+        // ==========================================
+        // 9. UTILITIES (Clipboard & Custom Toasts)
+        // ==========================================
+        function copyHiveCoords() {
+            const coords = allianceSettings.coords || 'X:512 Y:488';
+            const tempInput = document.createElement('input');
+            tempInput.value = coords;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Hive Coordinates (${coords}) copied to clipboard!`, 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let borderClass = 'border-accent-500 text-accent-300';
+            if (type === 'success') borderClass = 'border-radar-500 text-radar-300';
+            if (type === 'error') borderClass = 'border-rose-500 text-rose-300';
+
+            toast.className = `pointer-events-auto bg-tactical-900/95 backdrop-blur-md border ${borderClass} px-4 py-3 rounded-xl shadow-2xl text-xs font-mono flex items-center justify-between gap-3 transition-all`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        // ==========================================
+        // INITIALIZE ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            applyAllianceSettings();
+            renderGuideCategories();
+            renderGuides();
+            renderOfficers();
+            renderRules();
+            applyEventCards();
+            initVsDuelTracker();
+            updateTimers();
+            setInterval(updateTimers, 1000);
+            renderRecruits();
+            calculateSpeedups();
+            updateAdminUI();
+        });
+    </script>
+</body>
+</html>
